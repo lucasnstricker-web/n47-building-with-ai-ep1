@@ -1,0 +1,67 @@
+<title>Building with AI Ep.1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  :root{
+    --bg:#0b0e1a; --panel:#141a2e; --ink:#e8ecf5; --mute:#9aa3bd; --line:#262c47;
+    --accent:#8b5cf6; --accent2:#22d3ee;
+    color-scheme:dark;
+  }
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,system-ui,"Segoe UI",Inter,sans-serif;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  header{
+    padding:12px max(16px, env(safe-area-inset-left, 0px)) 12px max(16px, env(safe-area-inset-right, 0px));
+    border-bottom:1px solid var(--line); background:var(--panel);
+    display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between;
+  }
+  h1{font-size:16px;margin:0;font-weight:700}
+  .meta{color:var(--mute);font-size:13px;margin-top:3px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{
+    background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;
+    padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;text-align:left;
+  }
+  .tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tabs button:focus-visible{outline:2px dashed var(--accent2);outline-offset:3px}
+  .tabs button small{display:block;font-size:11px;opacity:.85}
+  .open{color:var(--accent2);font-size:13px;text-decoration:none;white-space:nowrap}
+  main{flex:1;position:relative;min-height:0}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bg)}
+  iframe.on{display:block}
+  @media (max-width:720px){ .tabs{width:100%} .tabs button{flex:1} }
+</style>
+<header>
+  <div>
+    <h1>Building with AI · Episode 1: Understanding AI Agents and a live build</h1>
+    <div class="meta">Monday 7 December 2026 · N47, 14 Welbeck Street, Marylebone · Part 1 starts 6:00 PM</div>
+  </div>
+  <div class="tabs" role="group" aria-label="Choose part">
+    <button type="button" data-part="1" aria-pressed="true">Part 1 · Alexandre Mesguich<small>Understanding AI Agents · 30 min</small></button>
+    <button type="button" data-part="2" aria-pressed="false">Part 2 · Lucas<small>Let's build, live · 75 min</small></button>
+  </div>
+  <a class="open" id="openNew" href="part1.html" target="_blank" rel="noopener">Open this part full screen ↗</a>
+</header>
+<main>
+  <iframe id="f1" class="on" src="part1.html" title="Part 1: Understanding AI Agents"></iframe>
+  <iframe id="f2" src="part2.html" title="Part 2: Let's build, live"></iframe>
+</main>
+<script>
+(function(){
+  var buttons = document.querySelectorAll('[data-part]');
+  var frames = {'1': document.getElementById('f1'), '2': document.getElementById('f2')};
+  var files = {'1': 'part1.html', '2': 'part2.html'};
+  var openNew = document.getElementById('openNew');
+  function show(part){
+    Object.keys(frames).forEach(function(k){ frames[k].classList.toggle('on', k === part); });
+    buttons.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.part === part)); });
+    openNew.href = files[part];
+    try { frames[part].contentWindow.focus(); } catch(e) {}
+    try { history.replaceState(null, '', '#part' + part); } catch(e) {}
+  }
+  buttons.forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.part); }); });
+  try { if (location.hash === '#part2') show('2'); } catch(e) {}
+})();
+</script>
