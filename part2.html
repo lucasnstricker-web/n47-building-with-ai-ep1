@@ -36,7 +36,7 @@
   .rail.wide{width:38vw}
   .out{margin-top:2vh;color:var(--accent2);font-size:1.15vw}
   .out b{color:var(--ink)}
-  .prompt{position:relative;margin-top:auto;background:#0b0f15;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:2vh 1.2vw;font-family:"SF Mono",Menlo,monospace;font-size:.92vw;line-height:1.45;color:#dfe6f0;cursor:auto}
+  .prompt{position:relative;margin-top:auto;background:#0b0f15;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:2vh 1.2vw;font-family:"SF Mono",Menlo,monospace;font-size:1.15vw;line-height:1.5;color:#dfe6f0;cursor:auto}
   .prompt .lbl{display:block;font-family:inherit;color:var(--accent);font-size:.8vw;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.8vh}
   .prompt .ptext{white-space:pre-wrap;-webkit-user-select:text;user-select:text}
   .prompt .ptext::selection,.prompt .ptext *::selection{background:#ffb54755}
@@ -119,58 +119,47 @@
 // Each prompt is pasted into Claude Code as-is and builds on the one before.
 // [square brackets] = the bit you make yours; highlighted on the slide.
 const steps = [
-  {t:"Define what we want", out:"SPEC.md: the goal in writing",
-   b:["Why: too many newsletters, no time to read them","Make it yours: who, what you care about, when","No code yet: agree on the goal first"],
-   p:`We're building a "Monday Brief": one short email every Monday with the best of my week's newsletters.
+  {t:"Define what we want", out:"Your goal, played back in plain English",
+   b:["Why: too many newsletters, no time to read them","Make it yours: who it's for, what you care about","Check it understood before it builds"],
+   p:`I want a "Monday Brief": every Monday at 8am, one short email with the best of my newsletters from the past week.
 
-- Send it to: [YOUR EMAIL]
-- Rank against my interests: [AI tools and model releases, startup funding, hiring]
-- Deliver: [Monday 08:00, Europe/London]
-- At most 5 items. Each headline links to the original email.
+Send it to: [your email]
+I care about: [AI tools, startup funding, hiring]
+Pick the 5 best. Each headline links to the original email.
 
-Don't write code yet. Write SPEC.md: the goal, my preferences, and what "done" looks like. Then stop.`},
-  {t:"Connect the sources", out:"Connections section + a Gemini key",
-   b:["Gmail: where the newsletters already live","Gemini API key from aistudio.google.com (free tier)","Apps Script: runs inside your Google account, nothing to host","Elsewhere, MCPs, CLIs and plugins play this role"],
-   p:`It will run as a Google Apps Script, so it can read my Gmail and run on a timer with nothing to host. It calls Gemini with an API key.
+Before you build anything, tell me in a few lines what you'll make.`},
+  {t:"Connect the sources", out:"A free Gemini key, ready to use",
+   b:["Gmail: where the newsletters already live","Gemini: the AI that reads and ranks them","Apps Script: runs it inside your Google account","Elsewhere, MCPs, CLIs and plugins play this role"],
+   p:`Let's use Google Apps Script, so it can read my Gmail and run every Monday on its own. Use Gemini to read and rank the newsletters.
 
-Add a "Connections" section to SPEC.md:
-- which Gmail permissions it needs
-- the key lives in Script properties and is sent as an x-goog-api-key header, never in the code or the URL
+What do I need to set up first? Walk me through it step by step, and keep my Gemini key out of the code.`},
+  {t:"Plan, then build", out:"One file to paste into Apps Script",
+   b:["Shift+Tab into plan mode: plan before code","Read the plan like a brief from a colleague","Add the rules that matter, then approve"],
+   p:`Plan it, then build it as one file I can paste into Apps Script.
 
-Then give me the exact clicks to get a key at aistudio.google.com and open a new project at script.google.com.`},
-  {t:"Plan, then build", out:"MondayBrief.gs: one file to paste",
-   b:["Shift+Tab into plan mode: plan before code","Read the plan like a brief from a colleague","Spell out the rules that matter, then approve"],
-   p:`Plan the build from SPEC.md: one file, MondayBrief.gs, that I paste into script.google.com.
-
-1. Newsletters = last 7 days, with "unsubscribe" or in Promotions/Forums, confirmed by List-Unsubscribe or List-Id headers.
-2. Drop anything that isn't a real publication: too short, too few links, or a company selling its own product.
-3. Send all survivors to Gemini in ONE call, so it ranks them against each other.
-4. Gemini replies in JSON: headline, one line on why it matters, source number. The script looks up the real Gmail link, so no link can be invented.
-5. The script builds the HTML email, not the model.
-6. Add sendTestBrief() so I can test right away.`},
+Rules:
+- Skip adverts and promo emails, keep real newsletters
+- Compare them all together and pick the best 5
+- Never make up a link: each headline opens the real email
+- Give me a button to send a test brief right now`},
   {t:"Iterate with AI", out:"A real brief in your inbox",
-   b:["Paste it in, run sendTestBrief, read the result","Error? Paste it back and let AI fix it","Change your mind halfway: that's allowed"],
-   p:`Here's what happened when I ran sendTestBrief: [paste the error, or what the email looked like].
+   b:["Paste it in, send a test brief, read the result","Error? Paste it back and let AI fix it","Change your mind halfway: that's allowed"],
+   p:`I sent a test. Here's what I got: [paste the error, or describe the email]
 
-Fix what's wrong. Also, I've changed my mind: show the newsletter's name under each headline.
-
-Tell me exactly what to re-paste and re-run.`},
-  {t:"Reach good enough", out:"Switched on for Monday 08:00",
+Fix it. And one change: show the newsletter's name under each headline.`},
+  {t:"Reach good enough", out:"Switched on for Monday 8am",
    b:["AI gets you ~80% of the way in minutes","Ship once it beats doing it by hand","Make it safe to leave alone, then switch it on"],
-   p:`Good enough to ship. Make it safe to run on its own:
+   p:`This is good enough. Now:
+- switch it on for every Monday at 8am
+- if something breaks, email me instead of failing silently
+- give me a button to switch it off
 
-- checkSetup(): confirms the key, the network and Gmail access work
-- scheduleOn() and scheduleOff(): the Monday 08:00 trigger
-- if any run fails, email me the error instead of going quiet
-
-Then give me the final clicks to switch it on.`},
+Tell me exactly what to click.`},
   {t:"Self-improve over time", out:"A brief that learns from your replies",
-   b:["Reply to the brief with feedback","It turns replies into its own preferences","Every week it gets closer to how you think"],
-   p:`Last step: make it learn.
+   b:["Reply to the brief with feedback","It remembers what you told it","Every week it gets closer to how you think"],
+   p:`Last thing: make it learn.
 
-Each Monday, before building the brief, read my replies to last week's brief. Turn the feedback into a short "Preferences" list saved in Script properties, and add it to the Gemini prompt.
-
-Show the current preferences at the bottom of each brief, so I can see what it learned.`},
+When I reply to a brief with feedback, like "more funding news, less AI tools", remember it and use it for next week's brief.`},
 ];
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const fmt = s => esc(s).replace(/\[([^\]]+)\]/g,'<mark>[$1]</mark>');
