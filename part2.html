@@ -33,8 +33,15 @@
   .rail ul{list-style:none;font-size:1.3vw;line-height:1.5}
   .rail li{padding:1.2vh 0 1.2vh 1.6vw;position:relative;border-bottom:1px solid var(--line)}
   .rail li:before{content:"›";position:absolute;left:0;color:var(--accent2);font-weight:800}
-  .prompt{margin-top:auto;background:#0b0f15;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:2vh 1.2vw;font-family:"SF Mono",Menlo,monospace;font-size:1.02vw;line-height:1.5;color:#dfe6f0}
+  .rail.wide{width:38vw}
+  .out{margin-top:2vh;color:var(--accent2);font-size:1.15vw}
+  .out b{color:var(--ink)}
+  .prompt{position:relative;margin-top:auto;background:#0b0f15;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:2vh 1.2vw;font-family:"SF Mono",Menlo,monospace;font-size:.92vw;line-height:1.45;color:#dfe6f0;cursor:auto}
   .prompt .lbl{display:block;font-family:inherit;color:var(--accent);font-size:.8vw;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.8vh}
+  .prompt .ptext{white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+  .prompt .ptext::selection,.prompt .ptext *::selection{background:#ffb54755}
+  .prompt mark{background:transparent;color:var(--accent);font-weight:700}
+  .copy{position:absolute;top:1.4vh;right:.8vw;background:var(--accent);color:#111;border:0;border-radius:6px;padding:.5vh .7vw;font:700 .8vw -apple-system,"Segoe UI",sans-serif;cursor:pointer}
   .tracker{display:flex;gap:.5vw;margin-bottom:3vh}
   .tracker i{flex:1;height:5px;border-radius:3px;background:var(--line)}
   .tracker i.done{background:var(--accent2)} .tracker i.now{background:var(--accent)}
@@ -78,7 +85,7 @@
   <div class="grid6">
     <div class="card"><div class="n">01</div><h3>Define</h3><p>The why, your preferences, how often, how you summon it.</p></div>
     <div class="card"><div class="n">02</div><h3>Connect</h3><p>Plug in the sources: MCPs, CLIs, plugins, APIs.</p></div>
-    <div class="card"><div class="n">03</div><h3>Instruct</h3><p>Plan mode first, then build. Subagents for parallel work.</p></div>
+    <div class="card"><div class="n">03</div><h3>Instruct</h3><p>Plan mode first: approve the plan, then let it build.</p></div>
     <div class="card"><div class="n">04</div><h3>Iterate</h3><p>Redirect mid-task, add context, let AI solve the blockers.</p></div>
     <div class="card"><div class="n">05</div><h3>Good enough</h3><p>AI gets you to 80% fast. Decide when to ship.</p></div>
     <div class="card"><div class="n">06</div><h3>Self-improve</h3><p>The process learns from every run you give feedback on.</p></div>
@@ -106,39 +113,92 @@
 </section>
 
 <div class="foot" id="foot"></div>
-<div class="help">← → to navigate, C to hide the demo frame, F for fullscreen</div>
+<div class="help">← → to navigate, P to copy this step's prompt, C to hide the demo frame, F for fullscreen</div>
 
 <script>
+// Each prompt is pasted into Claude Code as-is and builds on the one before.
+// [square brackets] = the bit you make yours; highlighted on the slide.
 const steps = [
-  {t:"Define what we want", b:["Why: too many newsletters and no time to read them","Make it yours: who it goes to, what you care about","When: every Monday at 08:00","It simply lands in your inbox"],
-   p:"Build me a \"Monday Brief\": a Google Apps Script that emails me a weekly summary of my newsletters.<br><br>Mine should be:<br>- Sent to: [YOUR EMAIL]<br>- Ranked against these interests: [WHAT YOU CARE ABOUT. Be specific.]<br>- Delivered: [Monday at 08:00, Europe/London]"},
-  {t:"Connect the sources", b:["Gmail, where your newsletters already live","A Gemini API key from aistudio.google.com (the free tier works)","Apps Script holds it together inside your Google account","Elsewhere, the same role is played by MCPs, CLIs and plugins"],
-   p:"1. One file I can paste into script.google.com. No repo, no deploy.<br>2. Read my Gmail from the last 7 days. Find newsletters by the word \"unsubscribe\" or Gmail's promotions and forums categories."},
-  {t:"Build the instructions", b:["Ask for the plan before any code","Read the plan the way you'd read a brief from a colleague","Spell out the rules that matter, like links that can't be invented","Approve it, then let it build"],
-   p:"Send everything that survives to Gemini in ONE call, so it compares and ranks them against each other.<br><br>Look the real Gmail link up from the index inside the script, so a link can never be invented.<br><br>Then tell me exactly what to click, step by step."},
-  {t:"Iterate with AI", b:["Change your mind halfway through","Add new information as it occurs to you","If you hit an error, paste it back and let AI fix it","If you don't like what it picked, sharpen the interests"],
-   p:"Make the interests line more specific: [AI tooling and model releases, startup funding rounds, hiring and recruiting]. Send me another test brief."},
-  {t:"Reach good enough", b:["AI gets you about 80% of the way in minutes","How hard the last 20% is depends on the task","Ship once it beats doing the job by hand","Switch on the Monday schedule and you're live"],
-   p:"Give me four buttons to run by hand: check that the key, network and permissions work; send a test brief right now; turn the weekly schedule on; turn it off.<br><br>If anything fails, email me the error rather than going quiet."},
-  {t:"Self-improve over time", b:["Reply to the brief with feedback","The agent updates its own preferences","Every week it gets closer to how you think","It keeps improving while you get on with your week"],
-   p:"Each week, read my replies to the brief and update your instructions so next week's version is better."},
+  {t:"Define what we want", out:"SPEC.md: the goal in writing",
+   b:["Why: too many newsletters, no time to read them","Make it yours: who, what you care about, when","No code yet: agree on the goal first"],
+   p:`We're building a "Monday Brief": one short email every Monday with the best of my week's newsletters.
+
+- Send it to: [YOUR EMAIL]
+- Rank against my interests: [AI tools and model releases, startup funding, hiring]
+- Deliver: [Monday 08:00, Europe/London]
+- At most 5 items. Each headline links to the original email.
+
+Don't write code yet. Write SPEC.md: the goal, my preferences, and what "done" looks like. Then stop.`},
+  {t:"Connect the sources", out:"Connections section + a Gemini key",
+   b:["Gmail: where the newsletters already live","Gemini API key from aistudio.google.com (free tier)","Apps Script: runs inside your Google account, nothing to host","Elsewhere, MCPs, CLIs and plugins play this role"],
+   p:`It will run as a Google Apps Script, so it can read my Gmail and run on a timer with nothing to host. It calls Gemini with an API key.
+
+Add a "Connections" section to SPEC.md:
+- which Gmail permissions it needs
+- the key lives in Script properties and is sent as an x-goog-api-key header, never in the code or the URL
+
+Then give me the exact clicks to get a key at aistudio.google.com and open a new project at script.google.com.`},
+  {t:"Plan, then build", out:"MondayBrief.gs: one file to paste",
+   b:["Shift+Tab into plan mode: plan before code","Read the plan like a brief from a colleague","Spell out the rules that matter, then approve"],
+   p:`Plan the build from SPEC.md: one file, MondayBrief.gs, that I paste into script.google.com.
+
+1. Newsletters = last 7 days, with "unsubscribe" or in Promotions/Forums, confirmed by List-Unsubscribe or List-Id headers.
+2. Drop anything that isn't a real publication: too short, too few links, or a company selling its own product.
+3. Send all survivors to Gemini in ONE call, so it ranks them against each other.
+4. Gemini replies in JSON: headline, one line on why it matters, source number. The script looks up the real Gmail link, so no link can be invented.
+5. The script builds the HTML email, not the model.
+6. Add sendTestBrief() so I can test right away.`},
+  {t:"Iterate with AI", out:"A real brief in your inbox",
+   b:["Paste it in, run sendTestBrief, read the result","Error? Paste it back and let AI fix it","Change your mind halfway: that's allowed"],
+   p:`Here's what happened when I ran sendTestBrief: [paste the error, or what the email looked like].
+
+Fix what's wrong. Also, I've changed my mind: show the newsletter's name under each headline.
+
+Tell me exactly what to re-paste and re-run.`},
+  {t:"Reach good enough", out:"Switched on for Monday 08:00",
+   b:["AI gets you ~80% of the way in minutes","Ship once it beats doing it by hand","Make it safe to leave alone, then switch it on"],
+   p:`Good enough to ship. Make it safe to run on its own:
+
+- checkSetup(): confirms the key, the network and Gmail access work
+- scheduleOn() and scheduleOff(): the Monday 08:00 trigger
+- if any run fails, email me the error instead of going quiet
+
+Then give me the final clicks to switch it on.`},
+  {t:"Self-improve over time", out:"A brief that learns from your replies",
+   b:["Reply to the brief with feedback","It turns replies into its own preferences","Every week it gets closer to how you think"],
+   p:`Last step: make it learn.
+
+Each Monday, before building the brief, read my replies to last week's brief. Turn the feedback into a short "Preferences" list saved in Script properties, and add it to the Gemini prompt.
+
+Show the current preferences at the bottom of each brief, so I can see what it learned.`},
 ];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt = s => esc(s).replace(/\[([^\]]+)\]/g,'<mark>[$1]</mark>');
 const host = document.getElementById('steps');
 steps.forEach((s,i)=>{
   const tr = steps.map((_,j)=>`<i class="${j<i?'done':j===i?'now':''}"></i>`).join('');
   host.insertAdjacentHTML('beforebegin',`
-  <section class="slide split">
-    <aside class="rail">
+  <section class="slide split" data-step="${i}">
+    <aside class="rail wide">
       <div class="tracker">${tr}</div>
       <div class="step">Step ${String(i+1).padStart(2,'0')} / 06</div>
       <h2>${s.t}</h2>
       <ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>
-      <div class="prompt"><span class="lbl">From the live prompt</span>${s.p}</div>
+      <div class="out">You get: <b>${s.out}</b></div>
+      <div class="prompt"><span class="lbl">Prompt ${i+1} · paste into Claude Code</span><button class="copy" data-step="${i}">Copy</button><div class="ptext">${fmt(s.p)}</div></div>
     </aside>
     <div class="demo"><div class="zone"><b>Live demo</b>Snap your browser / Claude window here</div></div>
   </section>`);
 });
 host.remove();
+
+function copyText(t, btn){
+  const done = ok => { if(!btn) return; btn.textContent = ok ? 'Copied ✓' : 'Copy failed'; setTimeout(()=>btn.textContent='Copy',1500); };
+  const fallback = () => { const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand('copy');}catch(e){} ta.remove(); done(ok); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(()=>done(true), fallback); else fallback();
+}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();copyText(steps[+b.dataset.step].p,b);}));
+document.querySelectorAll('.prompt').forEach(p=>p.addEventListener('click',e=>e.stopPropagation()));
 
 const slides=[...document.querySelectorAll('.slide')];
 let i=+(location.hash.slice(1)||1)-1;
@@ -148,6 +208,7 @@ document.addEventListener('keydown',e=>{
   if(['ArrowRight','PageDown',' '].includes(e.key))i++;
   else if(['ArrowLeft','PageUp'].includes(e.key))i--;
   else if(e.key==='c')document.body.classList.toggle('clean');
+  else if(e.key==='p'){const s=slides[i].dataset.step; if(s!==undefined) copyText(steps[+s].p, slides[i].querySelector('.copy'));}
   else if(e.key==='f')document.documentElement.requestFullscreen?.();
   else return; e.preventDefault();show();});
 document.addEventListener('click',e=>{i+= e.clientX>innerWidth/2?1:-1;show();});
