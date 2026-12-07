@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Building with AI · Ep.1 · Workshop</title>
+<style>
+  :root{--bg:#0d1117;--panel:#141a23;--ink:#f3f5f8;--mute:#8b96a8;--accent:#ffb547;--accent2:#5ad1c8;--line:#263041}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Inter,sans-serif;overflow:hidden}
+  .slide{position:absolute;inset:0;display:none}
+  .slide.on{display:flex}
+  /* FULL slides */
+  .full{flex-direction:column;justify-content:center;padding:8vh 9vw}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:1.6vw;margin-bottom:2vh}
+  h1{font-size:5.4vw;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+  h2{font-size:3.6vw;line-height:1.1;font-weight:800;letter-spacing:-.01em;margin-bottom:4vh}
+  .sub{color:var(--mute);font-size:1.9vw;margin-top:3vh;max-width:60vw}
+  .flow{display:flex;align-items:stretch;gap:1.5vw;margin-top:5vh;font-size:1.7vw}
+  .flow .box{flex:1 1 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2.4vh 1.2vw;text-align:center}
+  .flow .box b{white-space:nowrap;display:block;font-size:1.8vw;margin-bottom:.6vh}
+  .flow .box span{color:var(--mute);font-size:1.2vw}
+  .flow .arr{align-self:center;color:var(--accent);font-size:2.4vw}
+  .chips{display:flex;flex-wrap:wrap;align-items:center;gap:1vh .8vw;margin-top:5vh;font-size:1.25vw}
+  .chips span{border:1px solid var(--line);border-radius:999px;padding:.8vh 1.1vw;color:var(--ink)}
+  .chips .chiplbl{border:0;padding-left:0;color:var(--mute)}
+  .grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+  .grid3 .card{padding:4vh 2vw}
+  .grid3 .card h3{font-size:2vw;line-height:1.2;margin:1.4vh 0 1.6vh}
+  .grid3 .card p{font-size:1.35vw}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:3vh 1.8vw}
+  .card .n{color:var(--accent);font-weight:800;font-size:2.6vw}
+  .card h3{font-size:1.7vw;margin:1vh 0}
+  .card p{color:var(--mute);font-size:1.15vw;line-height:1.45}
+  /* SPLIT slides: left rail + right demo zone */
+  .split{flex-direction:row}
+  /* --u scales the rail with the smaller of width/height so it fits inside the combined-deck iframe too */
+  .rail{--u:min(1vw,1.8vh);width:32vw;height:100%;background:var(--panel);border-right:1px solid var(--line);padding:5vh 2.6vw 7vh;display:flex;flex-direction:column;overflow:hidden}
+  .rail .step{color:var(--accent);font-weight:800;font-size:calc(var(--u)*1.1);letter-spacing:.14em;text-transform:uppercase}
+  .rail h2{font-size:calc(var(--u)*2.5);margin:1.2vh 0 2vh}
+  .rail ul{list-style:none;font-size:calc(var(--u)*1.3);line-height:1.45}
+  .rail li{padding:1vh 0 1vh 1.6vw;position:relative;border-bottom:1px solid var(--line)}
+  .rail li:before{content:"›";position:absolute;left:0;color:var(--accent2);font-weight:800}
+  .rail.wide{width:38vw}
+  /* reserve room for 4 bullets + "You get" so every prompt box starts at the same height */
+  .rail .points{min-height:calc(4*(var(--u)*1.3*1.45 + 2vh + 1px) + 2vh + var(--u)*1.15*1.4)}
+  .out{margin-top:2vh;color:var(--accent2);font-size:calc(var(--u)*1.15)}
+  .out b{color:var(--ink)}
+  .prompt{margin-top:3vh;background:#0b0f15;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:1.6vh 1.4vw 2.2vh;font-family:"SF Mono",Menlo,monospace;font-size:calc(var(--u)*1.1);line-height:1.6;color:#dfe6f0;cursor:auto}
+  .prompt .phead{display:flex;align-items:center;justify-content:space-between;gap:1vw;padding-bottom:1.2vh;margin-bottom:1.4vh;border-bottom:1px solid var(--line)}
+  .prompt .lbl{font-family:inherit;color:var(--accent);font-size:calc(var(--u)*.8);letter-spacing:.12em;text-transform:uppercase}
+  .prompt .ptext{white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+  .prompt .ptext::selection,.prompt .ptext *::selection{background:#ffb54755}
+  .prompt mark{background:transparent;color:var(--accent);font-weight:700}
+  .copy{flex:none;background:var(--accent);color:#111;border:0;border-radius:6px;padding:.5vh .8vw;font:700 calc(var(--u)*.8) -apple-system,"Segoe UI",sans-serif;cursor:pointer}
+  .tracker{display:flex;gap:.5vw;margin-bottom:3vh}
+  .tracker i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+  .tracker i.done{background:var(--accent2)} .tracker i.now{background:var(--accent)}
+  .demo{flex:1;display:flex;align-items:center;justify-content:center}
+  .demo .zone{width:92%;height:90%;border:2px dashed var(--line);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);font-size:1.4vw;gap:1vh}
+  .demo .zone b{color:var(--ink);font-size:2vw}
+  body.clean .demo .zone{border-color:transparent;color:transparent} body.clean .demo .zone b{color:transparent}
+  /* chrome */
+  .foot{position:fixed;bottom:2vh;right:2vw;color:var(--mute);font-size:.9vw;z-index:5}
+  .help{position:fixed;bottom:2vh;left:2vw;color:#4a5568;font-size:.8vw;z-index:5}
+/* no text selection while navigating */
+ *{-webkit-user-select:none;user-select:none}
+ ::selection{background:transparent}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style id="projection-theme">
+  :root{--bg:#FFFDF7;--panel:#F2EFE7;--ink:#0B0F19;--mute:#2E3644;--accent:#C2410C;--accent2:#0E6F7E;--line:#B9C1CE}
+  html,body{font-family:"Atkinson Hyperlegible",-apple-system,"Segoe UI",system-ui,sans-serif;background:var(--bg)}
+  .card,.flow .box{background:#FFFFFF;border-width:2px;box-shadow:0 2px 0 rgba(11,15,25,.06)}
+  .chips span{background:#FFFFFF;border-width:2px}
+  .card p{font-size:1.3vw} .grid3 .card p{font-size:1.5vw}
+  .sub{font-size:2.1vw} .flow .box span{font-size:1.35vw}
+  .rail{border-right:2px solid var(--line)}
+  .rail li{border-bottom:2px solid var(--line)}
+  .prompt{background:#FFFFFF;color:#0B0F19;border:2px solid var(--line);border-left:6px solid var(--accent);font-family:"Atkinson Hyperlegible Mono","SF Mono",Menlo,monospace}
+  .prompt .phead{border-bottom:2px solid var(--line)}
+  .copy{color:#FFFFFF}
+  .demo .zone{border:3px dashed var(--line)}
+  .help{color:#4B5563}
+</style>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide full">
+  <div class="kicker">Building with AI</div>
+  <h1>Let's build an<br>AI agent.</h1>
+  <p class="sub">We'll turn a cluttered inbox of newsletters into one personal briefing that arrives every Monday at 08:00.</p>
+</section>
+
+<!-- 2 THE ROOM -->
+<section class="slide full">
+  <div class="kicker">Before we build: who's in the room?</div>
+  <h2>Quick show of hands</h2>
+  <div class="grid3">
+    <div class="card"><div class="n">01</div><h3>How do you use AI today?</h3><p>Never, now and then, or every day? ChatGPT, Claude, Gemini, Copilot, something else?</p></div>
+    <div class="card"><div class="n">02</div><h3>Have you ever built anything with it?</h3><p>A custom GPT, an automation, a script, an app? What happened?</p></div>
+    <div class="card"><div class="n">03</div><h3>What did you come here to build?</h3><p>Shout out one task you would love to hand over to an agent.</p></div>
+  </div>
+</section>
+
+<!-- 3 WHAT WE BUILD -->
+<section class="slide full">
+  <div class="kicker">Tonight's build</div>
+  <h2>The Monday Newsletter Brief</h2>
+  <div class="flow">
+    <div class="box"><b>📥 Gmail</b><span>plugged in as a connector</span></div><div class="arr">→</div>
+    <div class="box"><b>🧠 Claude Code</b><span>reads, ranks, summarises</span></div><div class="arr">→</div>
+    <div class="box"><b>☁️ /schedule</b><span>runs in the cloud, laptop closed</span></div><div class="arr">→</div>
+    <div class="box"><b>📨 Your brief</b><span>in your inbox by Monday 08:00</span></div>
+  </div>
+  <div class="chips"><span class="chiplbl">All native to Claude Code:</span><span>Connectors (MCP)</span><span>Plan mode</span><span>/schedule cloud tasks</span><span>/loop</span><span>Run now to test</span></div>
+</section>
+
+<!-- 3 METHOD -->
+<section class="slide full">
+  <div class="kicker">A method you can reuse for anything</div>
+  <h2>Six steps from idea to agent</h2>
+  <div class="grid6">
+    <div class="card"><div class="n">01</div><h3>Define</h3><p>The why, your preferences, how often, how you summon it.</p></div>
+    <div class="card"><div class="n">02</div><h3>Connect</h3><p>Plug in the sources: MCPs, CLIs, plugins, APIs.</p></div>
+    <div class="card"><div class="n">03</div><h3>Instruct</h3><p>Plan mode first: approve the plan, then let it build.</p></div>
+    <div class="card"><div class="n">04</div><h3>Iterate</h3><p>Redirect mid-task, add context, let AI solve the blockers.</p></div>
+    <div class="card"><div class="n">05</div><h3>Good enough</h3><p>AI gets you to 80% fast. Decide when to ship.</p></div>
+    <div class="card"><div class="n">06</div><h3>Self-improve</h3><p>The process learns from every run you give feedback on.</p></div>
+  </div>
+</section>
+
+<!-- 4-9 SPLIT STEPS (generated below) -->
+<div id="steps"></div>
+
+<!-- 10 RECAP -->
+<section class="slide full">
+  <div class="kicker">Take it home</div>
+  <h2>Your next agent is one sentence away.</h2>
+  <p class="sub" style="font-size:1.6vw;line-height:1.6">
+    Meeting notes that turn into an action list. Receipts that fill your expense sheet. Job alerts that become a shortlist.
+  </p>
+  <p class="sub">Whatever you pick, the same six steps get you there.</p>
+</section>
+
+<!-- 11 Q&A -->
+<section class="slide full" style="align-items:flex-start">
+  <div class="kicker">Over to you</div>
+  <h1>Q&amp;A</h1>
+  <p class="sub">Afterwards, join us for drinks and networking. A big thank you to N47 for hosting us tonight.</p>
+</section>
+
+<div class="foot" id="foot"></div>
+<div class="help">← → to navigate, P to copy this step's prompt, C to hide the demo frame, F for fullscreen</div>
+
+<script>
+// Each prompt is pasted into Claude Code as-is and builds on the one before.
+// [square brackets] = the bit you make yours; highlighted on the slide.
+const steps = [
+  {t:"Define what we want", out:"Your goal, played back in plain English",
+   b:["Why: too many newsletters, no time to read them","Make it yours: who it's for, what you care about","Check it understood before it builds"],
+   p:`I want a "Monday Brief": every Monday at 8am, one short email with the best of my newsletters from the past week.
+
+Send it to: [your email]
+I care about: [AI tools, startup funding, hiring]
+Pick the 5 best. Each headline links to the original email.
+
+Before you build anything, tell me in a few lines what you'll make.`},
+  {t:"Connect the sources", out:"Gmail connected, no code, no API keys",
+   b:["Gmail: where the newsletters already live","Connectors (MCP) plug it straight into Claude","/schedule: runs in the cloud, laptop closed","Elsewhere, CLIs, plugins and APIs play this role"],
+   p:`Use my Gmail connector to read the newsletters, and set this up as a cloud scheduled task (/schedule) so it runs every Monday even when my laptop is closed.
+
+What do I need to connect first? Walk me through it step by step.`},
+  {t:"Plan, then build", out:"A cloud task, plus a first test brief",
+   b:["Shift+Tab into plan mode: plan before code","Read the plan like a brief from a colleague","Add the rules that matter, then approve"],
+   p:`Plan it first, then create the scheduled task.
+
+Rules:
+- Skip adverts and promo emails, keep real newsletters
+- Compare them all together and pick the best 5
+- Never make up a link: each headline opens the real email
+- Run it once now so I get a test brief`},
+  {t:"Iterate with AI", out:"A real brief in your inbox",
+   b:["Open the test brief and read it like a reader","Off? Screenshot it back and let AI fix it","Change your mind halfway: that's allowed"],
+   p:`Here's the test brief I got: [paste a screenshot, or describe what's off]
+
+Fix it. And one change: show the newsletter's name under each headline.`},
+  {t:"Reach good enough", out:"In your inbox by 8am, every Monday",
+   b:["AI gets you ~80% of the way in minutes","Ship once it beats doing it by hand","Make it safe to leave alone, then switch it on"],
+   p:`This is good enough. Now:
+- make sure it lands by 8am UK on Mondays (run it earlier if needed)
+- if something breaks, email me instead of failing silently
+- give me a way to switch it off
+
+Tell me exactly what to click.`},
+  {t:"Self-improve over time", out:"A brief that learns from your replies",
+   b:["Reply to the brief with feedback","It remembers what you told it","Every week it gets closer to how you think"],
+   p:`Last thing: make it learn.
+
+When I reply to a brief with feedback, like "more funding news, less AI tools", remember it and use it for next week's brief.`},
+];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt = s => esc(s).replace(/\[([^\]]+)\]/g,'<mark>[$1]</mark>');
+const host = document.getElementById('steps');
+steps.forEach((s,i)=>{
+  const tr = steps.map((_,j)=>`<i class="${j<i?'done':j===i?'now':''}"></i>`).join('');
+  host.insertAdjacentHTML('beforebegin',`
+  <section class="slide split" data-step="${i}">
+    <aside class="rail wide">
+      <div class="tracker">${tr}</div>
+      <div class="step">Step ${String(i+1).padStart(2,'0')} / 06</div>
+      <h2>${s.t}</h2>
+      <div class="points"><ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <div class="out">You get: <b>${s.out}</b></div></div>
+      <div class="prompt"><div class="phead"><span class="lbl">Prompt ${i+1} · paste into Claude Code</span><button class="copy" data-step="${i}">Copy</button></div><div class="ptext">${fmt(s.p)}</div></div>
+    </aside>
+    <div class="demo"><div class="zone"><b>Live demo</b>Snap your browser / Claude window here</div></div>
+  </section>`);
+});
+host.remove();
+
+function copyText(t, btn){
+  const done = ok => { if(!btn) return; btn.textContent = ok ? 'Copied ✓' : 'Copy failed'; setTimeout(()=>btn.textContent='Copy',1500); };
+  const fallback = () => { const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand('copy');}catch(e){} ta.remove(); done(ok); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(()=>done(true), fallback); else fallback();
+}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();copyText(steps[+b.dataset.step].p,b);}));
+document.querySelectorAll('.prompt').forEach(p=>p.addEventListener('click',e=>e.stopPropagation()));
+
+const slides=[...document.querySelectorAll('.slide')];
+let i=+(location.hash.slice(1)||1)-1;
+function fit(slide){const r=slide.querySelector('.rail'); if(!r) return; let k=1; r.style.removeProperty('--u');
+  while(r.scrollHeight>r.clientHeight+1 && k>0.6){k-=0.04; r.style.setProperty('--u',`min(${k}vw,${1.8*k}vh)`);}}
+addEventListener('resize',()=>fit(slides[i]));
+function show(){i=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('on',k===i));fit(slides[i]);
+  document.getElementById('foot').textContent=`${i+1} / ${slides.length}`;history.replaceState(null,'','#'+(i+1));}
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key))i++;
+  else if(['ArrowLeft','PageUp'].includes(e.key))i--;
+  else if(e.key==='c')document.body.classList.toggle('clean');
+  else if(e.key==='p'){const s=slides[i].dataset.step; if(s!==undefined) copyText(steps[+s].p, slides[i].querySelector('.copy'));}
+  else if(e.key==='f')document.documentElement.requestFullscreen?.();
+  else return; e.preventDefault();show();});
+document.addEventListener('click',e=>{i+= e.clientX>innerWidth/2?1:-1;show();});
+show();
+</script>
+</body>
+</html>

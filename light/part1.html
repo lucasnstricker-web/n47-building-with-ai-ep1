@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Understanding AI Agents — Alexandre Mesguich · Building with AI Ep.1 · 7 Dec 2026</title>
+<style>
+  :root{
+    --bg1:#1A1F4A; --bg2:#080B1F; --card:#121638; --edge:#2C3266;
+    --violet:#8B5CF6; --cyan:#22D3EE; --pink:#F472B6;
+    --light:#E0F7FF; --muted:#A9B0D6; --white:#FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(ellipse at 30% 20%,var(--bg1),var(--bg2) 75%);
+    color:var(--light); overflow:hidden; user-select:none;
+  }
+   
+  #deck{position:relative;height:100vh}
+  .slide{
+    position:absolute;inset:0;padding:6vh 6vw 5vh;display:none;
+    flex-direction:column;justify-content:center;max-width:1280px;margin:0 auto;
+  }
+  .slide.active{display:flex;animation:fade .45s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+   
+  .kicker{color:var(--cyan);font-weight:700;font-size:clamp(11px,1.6vh,14px);
+    letter-spacing:.18em;text-transform:uppercase;margin-bottom:1.2vh}
+  h1{color:var(--white);font-size:clamp(26px,6.2vh,54px);font-weight:700;
+    line-height:1.12;margin-bottom:2.4vh;max-width:95%}
+  .bar{display:flex;width:clamp(120px,16vw,210px);height:5px;border-radius:3px;
+    overflow:hidden;margin-bottom:3.4vh}
+  .bar i{display:block;width:56%;background:var(--violet)}
+  .bar i:last-child{width:44%;background:var(--cyan)}
+  .lead{font-size:clamp(15px,2.9vh,25px);line-height:1.5;max-width:60ch}
+  .lead b{color:var(--cyan)} .lead .v{color:var(--violet)} .lead .p{color:var(--pink)}
+  .sub{color:var(--muted);font-size:clamp(13px,2.4vh,20px);margin-top:1.6vh;max-width:62ch}
+
+   
+  .grid{display:grid;gap:clamp(10px,2vh,22px);margin-top:1vh}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--card);border:1px solid var(--edge);border-radius:14px;
+    padding:clamp(12px,2.4vh,24px)}
+  .card h3{font-size:clamp(14px,2.5vh,21px);color:var(--cyan);margin-bottom:.8vh}
+  .card h3.v{color:var(--violet)} .card h3.p{color:var(--pink)} .card h3.m{color:var(--muted)}
+  .card p{color:var(--muted);font-size:clamp(11px,1.9vh,16px);line-height:1.45}
+  ul.list{list-style:none;margin-top:1.5vh}
+  ul.list li{font-size:clamp(13px,2.3vh,19px);margin-bottom:1.1vh;padding-left:1.4em;
+    position:relative;color:var(--muted)}
+  ul.list li::before{content:'—';position:absolute;left:0;color:var(--cyan);font-weight:700}
+  ul.list li b{color:var(--light)}
+
+   
+  .timeline{display:flex;justify-content:space-between;position:relative;margin:2vh 0 1vh}
+  .timeline::before{content:'';position:absolute;top:14px;left:1%;right:1%;height:3px;
+    background:var(--edge);border-radius:2px}
+  .tl{flex:1;text-align:center;position:relative;padding:0 4px}
+  .tl i{display:block;width:14px;height:14px;border-radius:50%;margin:4px auto 8px;
+    background:var(--violet);position:relative;z-index:1}
+  .tl.c i{background:var(--cyan)}
+  .tl b{display:block;font-size:clamp(12px,2.2vh,18px);color:var(--white)}
+  .tl span{display:block;font-size:clamp(9px,1.6vh,13px);color:var(--muted);line-height:1.35;
+    margin-top:4px}
+
+   
+  .loop{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.2vh,22px);
+    width:min(720px,92%);margin:2vh auto 0}
+  .loop .card{text-align:center}
+  .loopmark{text-align:center;color:var(--edge);font-size:clamp(16px,3vh,26px);
+    margin:-1.2vh 0;font-weight:700;letter-spacing:.2em}
+
+   
+  .steps{display:flex;margin:2vh 0}
+  .step{flex:1;text-align:center}
+  .step .ch{display:block;background:var(--violet);color:var(--bg2);font-weight:700;
+    font-size:clamp(10px,1.8vh,15px);padding:1.2vh 4%;border-radius:4px;
+    clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%)}
+  .step:nth-child(even) .ch{background:var(--cyan)}
+  .step span{display:block;color:var(--muted);font-size:clamp(9px,1.6vh,13px);
+    margin-top:6px;line-height:1.35}
+
+  .quote{font-size:clamp(15px,3vh,26px);color:var(--light);max-width:56ch;line-height:1.5}
+  .quote b{color:var(--cyan)}
+  .note{color:var(--muted);font-size:clamp(11px,1.9vh,16px);margin-top:2vh;max-width:62ch}
+
+   
+  footer{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;
+    align-items:center;padding:1.6vh 3vw;color:var(--muted);
+    font-size:clamp(9px,1.5vh,12px);z-index:20}
+  footer .count{font-variant-numeric:tabular-nums}
+
+   
+  #progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,
+    var(--violet),var(--cyan));width:0;transition:width .3s ease;z-index:30}
+
+   
+  .nav{position:fixed;right:2vw;bottom:5vh;display:flex;gap:10px;z-index:25}
+  .nav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--edge);
+    background:var(--card);color:var(--cyan);font-size:20px;cursor:pointer;
+    transition:background .2s}
+  .nav button:hover{background:var(--violet);color:var(--bg2)}
+  #hint{position:fixed;left:3vw;bottom:5vh;color:var(--muted);
+    font-size:clamp(9px,1.5vh,12px);z-index:25;opacity:.7}
+
+    @media (max-width:720px){
+    .g2,.g3,.loop{grid-template-columns:1fr}
+    .slide{padding:7vh 7vw 10vh;justify-content:flex-start;overflow:auto}
+    .timeline{flex-wrap:wrap}
+  }
+
+   
+  .tile-toggle{position:absolute;width:1px;height:1px;margin:0;opacity:0;
+    pointer-events:none}
+  .click-title{display:block;cursor:pointer;font-weight:700;color:var(--cyan);
+    font-size:clamp(17px,3.4vh,30px);line-height:1.25;margin-bottom:0;
+    transition:color .2s ease}
+  .click-title:hover{color:var(--light)}
+  .click-title.v{color:var(--violet)}
+  .click-title.p{color:var(--pink)}
+  .click-title.m{color:var(--muted)}
+  .click-title.v:hover,.click-title.p:hover,.click-title.m:hover{color:var(--light)}
+  .click-title:focus-visible{outline:2px dashed var(--cyan);outline-offset:4px}
+  .reveal-text{color:var(--muted);font-size:clamp(12px,2.1vh,17px);line-height:1.45;
+    max-height:0;opacity:0;overflow:hidden;margin-top:0;
+    transition:max-height .4s ease,opacity .4s ease,margin-top .4s ease}
+  .expandable-card .tile-toggle:checked ~ .reveal-text,
+  .expandable-card:hover .reveal-text{max-height:400px;opacity:1;margin-top:1.1vh}
+   
+  .flows-card{background:var(--card);border:1px solid var(--edge);border-radius:14px;
+    padding:clamp(10px,2vh,20px);margin-top:1.4vh;max-width:920px}
+  .flows-card h3{font-size:clamp(14px,2.5vh,21px);color:var(--cyan);margin-bottom:.4vh}
+  .flows-sub{color:var(--muted);font-size:clamp(10px,1.8vh,14px);margin-bottom:1.2vh}
+  .flow{display:flex;align-items:stretch;gap:clamp(10px,1.6vh,18px)}
+  .flow-node{flex:0 0 26%;display:flex;flex-direction:column;justify-content:center;
+    background:linear-gradient(135deg,rgba(139,92,246,.20),rgba(34,211,238,.12));
+    border:1px solid var(--violet);border-radius:12px;padding:clamp(10px,1.8vh,18px);text-align:center}
+  .flow-node .fn-title{font-size:clamp(15px,2.7vh,23px);font-weight:700;color:var(--white)}
+  .flow-node .fn-sub{font-size:clamp(10px,1.7vh,14px);color:var(--muted);margin-top:.5vh}
+  .flow-arrow{align-self:center;flex:0 0 auto;color:var(--cyan);
+    font-size:clamp(22px,4vh,36px);font-weight:700}
+  .flow-tiles{flex:1;display:flex;flex-direction:column;gap:clamp(6px,1vh,10px)}
+  .flow-tile{background:rgba(18,22,56,.65);border:1px solid var(--edge);border-radius:12px;
+    padding:clamp(8px,1.4vh,12px)}
+  .flow-tile .click-title{font-size:clamp(15px,2.6vh,22px)}
+  .flow-tile .click-title .ft-arrow{color:var(--violet);margin-right:.45ch}
+  .flow-tile .reveal-text{font-size:clamp(11px,1.8vh,14px)}
+  .flow-tile.expandable-card .tile-toggle:checked ~ .reveal-text,
+  .flow-tile.expandable-card:hover .reveal-text{margin-top:.5vh}
+  .flow-punch{margin-top:1.2vh;color:var(--light);font-size:clamp(11px,2vh,16px);line-height:1.5}
+  .flow-punch b{color:var(--cyan)}
+  @media (max-width:720px){
+    .flow{flex-direction:column}
+    .flow-arrow{transform:rotate(90deg)}
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style id="projection-theme">
+  :root{--bg1:#FFFDF7;--bg2:#FFFFFF;--card:#FFFFFF;--edge:#B9C1CE;
+    --violet:#5B21B6;--cyan:#0E6F7E;--pink:#BE185D;
+    --light:#0B0F19;--muted:#2E3644;--white:#0B0F19}
+  body{background:#FFFDF7;font-family:"Atkinson Hyperlegible",-apple-system,"Segoe UI",system-ui,sans-serif;color:var(--light)}
+  .card,.flows-card,.flow-tile{background:#FFFFFF;border:2px solid var(--edge);box-shadow:0 2px 0 rgba(11,15,25,.06)}
+  .flow-node{background:#F1ECFB;border:2px solid var(--violet)}
+  .step .ch{color:#FFFFFF}
+  .nav button{background:#FFFFFF;border:2px solid var(--edge);color:var(--violet)}
+  .nav button:hover{color:#FFFFFF}
+  #hint{opacity:1}
+  .loopmark{color:var(--muted)}
+  .card p,ul.list li,.reveal-text,.note,.sub{color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<main id="deck">
+
+
+<section class="slide">
+  <div class="kicker">Building with AI · Episode 1 — ESSEC Alumni Chapter UK</div>
+  <h1>Understanding AI Agents</h1>
+  <div class="bar"><i></i><i></i></div>
+  <p class="lead">From chatting to building — the foundations before your first agent.</p>
+  <p class="sub"><b style="color:var(--light)">Alexandre Mesguich</b> · Monday 7 December 2026 · 6:00–6:30 PM · N47, 14 Welbeck Street, Marylebone</p>
+  <p class="sub">Part 1 — Understanding AI Agents <span style="color:var(--cyan)">(30 min)</span> &nbsp;·&nbsp; Part 2 — Let's build, live <span style="color:var(--violet)">(Lucas, 75 min)</span></p>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">Why now</div>
+  <h1>The moment we are in</h1>
+  <div class="bar"><i></i><i></i></div>
+  <p class="lead">November 2022 was the <b>iPhone moment</b> for AI. ChatGPT reached 100 million users in about two months — the fastest adoption of any consumer product in history.</p>
+  <p class="lead" style="margin-top:2.4vh">Today the shift is bigger: <span class="v">from asking AI questions, to giving AI jobs.</span> Agents that read, write, browse, code and act — while you stay in charge.</p>
+  <div class="card" style="margin-top:3vh;max-width:860px">
+    <h3>The gap being exploited tonight</h3>
+    <p>Most professionals still only use the chat box. The people who learn the code side first will compound the advantage for years.</p>
+  </div>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">How it works · 1</div>
+  <h1>What an LLM actually does</h1>
+  <div class="bar"><i></i><i></i></div>
+  <p class="lead">An LLM (large language model) does one thing brilliantly: <b>it predicts the next token.</b></p>
+  <p class="sub">Trained on an enormous slice of human text, it has learned the statistical patterns of language — so when you give it words, it continues them in the most probable, most useful way.</p>
+  <p class="lead" style="margin-top:2.6vh">The best analogy: <span class="v">autocomplete on steroids.</span> Your phone suggests one word. An LLM composes a coherent paragraph — then a strategy, code, or an email.</p>
+  <div class="card" style="margin-top:3vh;max-width:860px">
+    <h3 class="p">The honest headline</h3>
+    <p>It does not think, and it does not know things the way you do. It produces the most likely continuation — which is why it is fluent, fast… and sometimes confidently wrong.</p>
+  </div>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">How it works · 2</div>
+  <h1>The words that matter</h1>
+  <div class="bar"><i></i><i></i></div>
+  <div class="grid g2">
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-1" aria-hidden="true"><label class="click-title" for="tile-1" tabindex="0" role="button">Token</label><p class="reveal-text">The unit of text a model works in — roughly ¾ of an English word. Models read and write in tokens, and pricing is per token.</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-2" aria-hidden="true"><label class="click-title v" for="tile-2" tabindex="0" role="button">Context window</label><p class="reveal-text">How much text the model can "see" at once — like its working memory. Longer windows let an agent hold a whole project, not just a prompt.</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-3" aria-hidden="true"><label class="click-title v" for="tile-3" tabindex="0" role="button">Temperature</label><p class="reveal-text">A dial for creativity. Low = predictable and precise (finance, code). High = varied and inventive (brainstorming).</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-4" aria-hidden="true"><label class="click-title" for="tile-4" tabindex="0" role="button">Model</label><p class="reveal-text">The trained "brain" itself — GPT, Claude, Gemini… They differ in capability, speed and cost, so you pick the right one per job.</p></div>
+  </div>
+  <p class="note">You will hear all four words during Lucas's build — now they mean something to you.</p>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">How it works · 3</div>
+  <h1>The breakthrough: attention</h1>
+  <div class="bar"><i></i><i></i></div>
+  <p class="lead">In 2017, Google researchers published <b>"Attention Is All You Need"</b> — the paper behind every model you have heard of.</p>
+  <p class="lead" style="margin-top:2.4vh"><span class="v">Attention</span> = the model weighs how every word relates to every other word, in parallel. Context is computed, not guessed.</p>
+  <p class="sub" style="margin-top:2.4vh">Example: "The trophy would not fit in the suitcase because it was too big."</p>
+  <p class="sub">Attention lets the model tie <b style="color:var(--light)">"it"</b> to <b style="color:var(--light)">"the trophy"</b> — the exact thing older models failed at.</p>
+  <div class="card" style="margin-top:3vh;max-width:860px">
+    <h3>Why 2022 happened</h3>
+    <p>Transformers scaled: more data, more compute, more parameters → suddenly fluent. The recipe existed for 5 years; the scale made it sing.</p>
+  </div>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">The shift</div>
+  <h1>From chat to agents</h1>
+  <div class="bar"><i></i><i></i></div>
+  <p class="lead">An agent = <b>an LLM + tools + a loop + a goal.</b></p>
+  <div class="loop">
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-5" aria-hidden="true"><label class="click-title" for="tile-5" tabindex="0" role="button">Perceive</label><p class="reveal-text">read your inbox, files, the web</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-6" aria-hidden="true"><label class="click-title v" for="tile-6" tabindex="0" role="button">Plan</label><p class="reveal-text">break the goal into steps</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-7" aria-hidden="true"><label class="click-title v" for="tile-7" tabindex="0" role="button">Act</label><p class="reveal-text">write, send, call APIs, run code</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-8" aria-hidden="true"><label class="click-title" for="tile-8" tabindex="0" role="button">Observe</label><p class="reveal-text">check results, catch errors</p></div>
+  </div>
+  <div class="loopmark">⟳</div>
+  <p class="note" style="text-align:center"><b style="color:var(--light)">Chat answers. Agents do.</b> The loop is the difference — the agent keeps going until the job is done.</p>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">The shift</div>
+  <h1>Why agents change the game</h1>
+  <div class="bar"><i></i><i></i></div>
+  <div class="grid g2">
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-9" aria-hidden="true"><label class="click-title m" for="tile-9" tabindex="0" role="button">Chat</label><p class="reveal-text">One task at a time — you drive<br>Remembers only the session<br>You copy-paste between apps<br>You repeat yourself every time</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-10" aria-hidden="true"><label class="click-title" for="tile-10" tabindex="0" role="button">Agents</label><p class="reveal-text">Recurring workflows — it drives<br>Carries context and memory<br>Connects directly to your tools<br>Compounds: every run improves</p></div>
+  </div>
+  <p class="lead" style="margin-top:3vh">The leverage argument: <b>an hour invested in a small agent pays back weekly — for months.</b> One real data team, before and after:</p>
+  <div class="card expandable-card" style="margin-top:2.2vh;max-width:920px"><input type="checkbox" class="tile-toggle" id="tile-11" aria-hidden="true"><label class="click-title" for="tile-11" tabindex="0" role="button">From "what happened" to "why"</label><p class="reveal-text">Efficiency — manual uploads and rebuilt measures → just the data each question needs, live<br>Speed — wait for the next extract → answers in minutes, follow-ups in the chat<br>Access — power users and analysts only → anyone with the AI tool<br>Depth — dollars and units, what happened → distribution, velocity, promotions, why</p></div>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">The toolbox</div>
+  <h1>The hands of the agent</h1>
+  <div class="bar"><i></i><i></i></div>
+  <div class="grid g2">
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-12" aria-hidden="true"><label class="click-title v" for="tile-12" tabindex="0" role="button">API — Application Programming Interface</label><p class="reveal-text">A vending machine: exact code in, exact item out. A developer codes the fixed request, and the answer comes back as data for dashboards and KPIs.</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-13" aria-hidden="true"><label class="click-title" for="tile-13" tabindex="0" role="button">MCP — Model Context Protocol</label><p class="reveal-text">The "USB-C port for AI": one plug, any AI assistant. You ask in plain English and your AI reaches the apps, files and data itself. No code.</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-14" aria-hidden="true"><label class="click-title v" for="tile-14" tabindex="0" role="button">A2A — Agent-to-Agent Protocol</label><p class="reveal-text">When one agent hands work to another — autonomous, no human typing each step. The advanced option; most teams start with MCP.</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-15" aria-hidden="true"><label class="click-title" for="tile-15" tabindex="0" role="button">CLI — Command Line Interface</label><p class="reveal-text">How you drive an AI that can code (Claude Code, Codex). You type intent; it reads, writes and runs. That is where Lucas will live tonight.</p></div>
+  </div>
+  <p class="note"><b style="color:var(--light)">An API needs a developer to code the exact request — with MCP, a person asks in plain English and their AI does the rest.</b> Plugins &amp; integrations stay the ready-made appliances — and in Lucas's method, this is step 2, <b style="color:var(--light)">Connect.</b></p>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">The toolbox</div>
+  <h1>How to talk to AI: prompting fundamentals</h1>
+  <div class="bar"><i></i><i></i></div>
+  <div class="grid g3">
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-16" aria-hidden="true"><label class="click-title" for="tile-16" tabindex="0" role="button">Context</label><p class="reveal-text">Who you are, what you want to achieve, the background</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-17" aria-hidden="true"><label class="click-title v" for="tile-17" tabindex="0" role="button">Role</label><p class="reveal-text">Who the AI should be — "act as my editor, not my ghostwriter"</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-18" aria-hidden="true"><label class="click-title" for="tile-18" tabindex="0" role="button">Task</label><p class="reveal-text">One clear, specific instruction — verbs, not vibes</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-19" aria-hidden="true"><label class="click-title v" for="tile-19" tabindex="0" role="button">Format</label><p class="reveal-text">How you want the output: table, email, 3 bullets</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-20" aria-hidden="true"><label class="click-title" for="tile-20" tabindex="0" role="button">Examples</label><p class="reveal-text">Show, don't tell — a sample beats a description</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-21" aria-hidden="true"><label class="click-title v" for="tile-21" tabindex="0" role="button">Iterate</label><p class="reveal-text">Rarely one-shot: refine, correct, redirect</p></div>
+  </div>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">The recipe</div>
+  <h1>The builder's method — six steps</h1>
+  <div class="bar"><i></i><i></i></div>
+  <div class="steps">
+    <div class="step"><span class="ch">1 · Define</span><span>what result, how often</span></div>
+    <div class="step"><span class="ch">2 · Connect</span><span>MCP · CLI · API</span></div>
+    <div class="step"><span class="ch">3 · Instruct</span><span>plan first, ask questions</span></div>
+    <div class="step"><span class="ch">4 · Iterate</span><span>fix, add context, unblock</span></div>
+    <div class="step"><span class="ch">5 · Good enough</span><span>80% fast — stop</span></div>
+    <div class="step"><span class="ch">6 · Self-improve</span><span>audit every run</span></div>
+  </div>
+  <p class="lead" style="margin-top:2.6vh">This is Lucas's recipe — <b>the only place it is written out.</b> He will run all six steps live in a moment.</p>
+  <p class="sub">My contribution tonight is simple: when he types, you will now understand every move he makes.</p>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">The professional layer</div>
+  <h1>AI in organisations — the view that matters</h1>
+  <div class="bar"><i></i><i></i></div>
+  <div class="grid g3">
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-22" aria-hidden="true"><label class="click-title" for="tile-22" tabindex="0" role="button">Readiness first</label><p class="reveal-text">Capability alone is not strategy. Assess data, skills and processes before you roll out — most failures are organisational, not technical.</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-23" aria-hidden="true"><label class="click-title v" for="tile-23" tabindex="0" role="button">Augment, don't replace</label><p class="reveal-text">The strongest pattern is human-in-the-loop: AI drafts, triages and accelerates — humans judge, decide and stay accountable.</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-24" aria-hidden="true"><label class="click-title p" for="tile-24" tabindex="0" role="button">Governance is the moat</label><p class="reveal-text">Rules, review and accountability — including the EU AI Act's risk-based duties for high-risk uses. In practice: live, governed data — not emailed copies — with access controlled per user. Trust scales with control.</p></div>
+  </div>
+  <div class="flows-card">
+    <h3>Where agents sit in a real data architecture</h3>
+    <div class="flows-sub">three flows, one governed foundation</div>
+    <div class="flow">
+      <div class="flow-node">
+        <div class="fn-title">Governed data foundation</div>
+        <div class="fn-sub">live, governed data — not emailed copies</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-tiles">
+        <div class="flow-tile expandable-card"><input type="checkbox" class="tile-toggle" id="tile-25" aria-hidden="true"><label class="click-title" for="tile-25" tabindex="0" role="button"><span class="ft-arrow">→</span>BI dashboards and apps</label><p class="reveal-text">API connectors — the established flow</p></div>
+        <div class="flow-tile expandable-card"><input type="checkbox" class="tile-toggle" id="tile-26" aria-hidden="true"><label class="click-title" for="tile-26" tabindex="0" role="button"><span class="ft-arrow">→</span>AI assistants</label><p class="reveal-text">MCP and A2A — conversational analytics, the new flow</p></div>
+        <div class="flow-tile expandable-card"><input type="checkbox" class="tile-toggle" id="tile-27" aria-hidden="true"><label class="click-title" for="tile-27" tabindex="0" role="button"><span class="ft-arrow">→</span>Data science platforms</label><p class="reveal-text">Bulk extracts — the deep-work flow</p></div>
+      </div>
+    </div>
+    <p class="flow-punch"><b>The data will reach those tools either way — be in the conversation, or a flat file will be.</b></p>
+  </div>
+  <p class="quote" style="margin-top:2vh">Your three personal guardrails: <b>check the output</b> · <span class="v">protect your data</span> · <span class="p">keep a human in the loop</span> — AI drafts, you decide.</p>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">Proof it works</div>
+  <h1>From a $5m pipeline to a personal brain hive</h1>
+  <div class="bar"><i></i><i></i></div>
+  <div class="grid g2">
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-28" aria-hidden="true"><label class="click-title" for="tile-28" tabindex="0" role="button">How it started</label><p class="reveal-text">At my previous company, I ran an AI-augmented go-to-market strategy — new product, roadmap, marketing, specialised partnerships — launched in nine months into a very opaque market: a $5m pipeline.</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-29" aria-hidden="true"><label class="click-title v" for="tile-29" tabindex="0" role="button">How it's grounded</label><p class="reveal-text">Built alongside my MSc in Sales Transformation — thesis: how AI pivots strategy in a founder-led organisation. The LSE programme then gave me the architecture to build it properly.</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-30" aria-hidden="true"><label class="click-title v" for="tile-30" tabindex="0" role="button">What it is</label><p class="reveal-text">A brain hive: agents sharing one rich context, running local, sovereign and secure — professional, personal and private strictly separated. They do the recurring work; I keep the judgment.</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-31" aria-hidden="true"><label class="click-title" for="tile-31" tabindex="0" role="button">Your version can be tiny</label><p class="reveal-text">Start with one agent for one recurring task. The pattern matters more than the scale. Lucas's newsletter brief is precisely that first step.</p></div>
+  </div>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">Your move</div>
+  <h1>Start tomorrow — pick one repetitive task</h1>
+  <div class="bar"><i></i><i></i></div>
+  <p class="lead">The task you do every week that makes you sigh — <b>that is your first agent.</b></p>
+  <div class="grid g3" style="margin-top:2.6vh">
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-32" aria-hidden="true"><label class="click-title" for="tile-32" tabindex="0" role="button">Pick one task</label><p class="reveal-text">one repetitive weekly task — notes, briefs, summaries</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-33" aria-hidden="true"><label class="click-title v" for="tile-33" tabindex="0" role="button">Run the recipe</label><p class="reveal-text">the six steps from a moment ago — applied to one task, one evening</p></div>
+    <div class="card expandable-card"><input type="checkbox" class="tile-toggle" id="tile-34" aria-hidden="true"><label class="click-title" for="tile-34" tabindex="0" role="button">Ship by Friday</label><p class="reveal-text">80% good enough beats perfect — refine next week</p></div>
+  </div>
+  <p class="note" style="margin-top:3vh">It took me a year of mistakes. You will do it in an evening — <b style="color:var(--light)">every mistake has already been made for you.</b></p>
+  
+</section>
+
+
+<section class="slide">
+  <div class="kicker">The live build</div>
+  <h1>Now — watch the recipe in action</h1>
+  <div class="bar"><i></i><i></i></div>
+  <p class="lead">Lucas is going to build an agent live: <b>the "Monday Newsletter Brief".</b></p>
+  <p class="sub">It turns a cluttered inbox of newsletters into one personal briefing, arriving every Monday at 08:00. One email instead of fifty — the method you just learned, executed live with Gmail, Apps Script and Gemini.</p>
+  <p class="lead" style="margin-top:3vh">You know the recipe — <span class="v">now watch every step run, live.</span></p>
+  <div class="card" style="margin-top:3vh;max-width:860px">
+    <h3 class="v">Over to Lucas</h3>
+    <p>Ask questions as he goes — tonight is about making this yours.</p>
+  </div>
+  
+</section>
+
+</main>
+
+
+
+<footer>
+  <span>Building with AI · Ep.1 · ESSEC Alumni Chapter UK · N47, 14 Welbeck St, Marylebone · 7 Dec 2026</span>
+  <span class="count" id="counter">1 / 17</span>
+</footer>
+
+<div id="hint">← → to navigate</div>
+
+<nav class="nav">
+  <button id="prev" aria-label="Previous">←</button>
+  <button id="next" aria-label="Next">→</button>
+</nav>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  let i = 0;
+
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+  }
+  const next = () => show(i + 1), prev = () => show(i - 1);
+
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault(); next();}
+    else if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault(); prev();}
+    else if (e.key === 'Home'){e.preventDefault(); show(0);}
+    else if (e.key === 'End'){e.preventDefault(); show(slides.length - 1);}
+  });
+  
+  let tx = null;
+  document.addEventListener('touchstart', e => tx = e.touches[0].clientX, {passive:true});
+  document.addEventListener('touchend', e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) dx < 0 ? next() : prev();
+    tx = null;
+  }, {passive:true});
+
+  show(0);
+
+  document.querySelectorAll('.click-title').forEach(function(l){
+    l.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        e.stopPropagation();
+        var cb = document.getElementById(l.getAttribute('for'));
+        if (cb){ cb.checked = !cb.checked; }
+      }
+    });
+  });
+</script>
+</body>
+</html>
